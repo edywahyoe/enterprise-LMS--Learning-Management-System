@@ -5,6 +5,8 @@ const { Sequelize } = require('sequelize');
 const rateLimit = require('express-rate-limit');
 const helmet = require('helmet');
 require('./workers/certificate.worker');
+const cookieParser = require('cookie-parser'); // Wajib untuk membaca cookies
+
 
 app.use(helmet());
 
@@ -16,7 +18,29 @@ const limiter = rateLimit({
 app.use('/api/', limiter);
 
 const app = express();
-app.use(cors());
+const allowedOrigins = [
+    'http://localhost:5173', // Domain Frontend saat Development (Vite)
+    'https://lmsplatformanda.com', // Domain Frontend saat Production
+    'https://lmsplatformanda.com'
+];
+
+app.use(cors({
+    origin: function (origin, callback) {
+        // Izinkan request tanpa origin (seperti mobile apps atau tools seperti Postman)
+        if (!origin) return callback(null, true);
+        
+        if (allowedOrigins.indexOf(origin) !== -1) {
+            callback(null, true);
+        } else {
+            callback(new Error('Diblokir oleh kebijakan CORS Enterprise'));
+        }
+    },
+    credentials: true, // WAJIB TRUE: Mengizinkan browser mengirim & menerima Cookies via API
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
+}));
+
+app.use(cookieParser());
 app.use(express.json()); // Penting untuk parsing notification payload
 
 // Koneksi Database

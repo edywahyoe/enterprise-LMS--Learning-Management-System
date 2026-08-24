@@ -97,14 +97,28 @@ exports.webhookNotification = async (req, res) => {
         await localTx.save();
 
         // Jika transaksi sukses/lunas, daftarkan user ke kursus (Enrollment)
-        if (dbStatus === 'SETTLEMENT') {
-            await Enrollment.findOrCreate({
-                where: {
-                    user_id: localTx.user_id,
-                    course_id: localTx.course_id
-                }
-            });
-        }
+        // ... Di dalam file payment.controller.js (bagian webhook settlement):
+if (dbStatus === 'SETTLEMENT') {
+    // 1. Daftarkan siswa ke kelas
+    await Enrollment.findOrCreate({ where: { user_id: localTx.user_id, course_id: localTx.course_id } });
+
+    // 2. Ambil data kursus untuk tahu siapa pengajarnya dan berapa harganya
+    const course = await Course.findByPk(localTx.course_id);
+    
+    if (course && course.instructor_id) {
+        // Contoh bagi hasil platform enterprise: Pengajar dapat 80%, Platform 20%
+        const shareForInstructor = parseFloat(course.price) * 0.80;
+
+        // 3. Tambahkan nominal tersebut ke dompet digital sang Mentor
+        const [wallet] = await InstructorWallet.findOrCreate({
+            where: { user_id: course.instructor_id },
+            defaults: { bank_name: '-', bank_account_number: '-', bank_account_name: '-' }
+        });
+
+        wallet.balance = parseFloat(wallet.balance) + shareForInstructor;
+        await wallet.save();
+    }
+}
 
         res.status(200).json({ status: "OK" });
     } catch (error) {
