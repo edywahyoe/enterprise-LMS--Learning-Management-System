@@ -1,0 +1,13 @@
+{
+  "dependencies": {
+    "aws-sdk": "^2.1693.0",
+    "bcrypt": "^6.0.0",
+    "bullmq": "^6.2.0",
+    "google-auth-library": "^11.0.2",
+    "ioredis": "^6.0.0",
+    "pdfkit": "^0.20.1",
+    "pg": "^8.23.0",
+    "pg-hstore": "^2.3.4",
+    "sequelize": "^6.37.8"
+  }
+}
