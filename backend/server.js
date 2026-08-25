@@ -8,22 +8,22 @@ require('./workers/certificate.worker');
 const cookieParser = require('cookie-parser'); // Wajib untuk membaca cookies
 
 
-app.use(helmet());
 
+
+const app = express();
+
+app.use(helmet());
+const allowedOrigins = [
+    'http://localhost:5173', // Domain Frontend saat Development (Vite)
+    'https://lmsplatformanda.com', // Domain Frontend saat Production
+    'https://lmsplatformanda.com'
+];
 const limiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 menit
     max: 100, // batasi setiap IP maksimal 100 request per windowMs
     message: "Terlalu banyak permintaan dari IP ini, silakan coba lagi nanti."
 });
 app.use('/api/', limiter);
-
-const app = express();
-const allowedOrigins = [
-    'http://localhost:5173', // Domain Frontend saat Development (Vite)
-    'https://lmsplatformanda.com', // Domain Frontend saat Production
-    'https://lmsplatformanda.com'
-];
-
 app.use(cors({
     origin: function (origin, callback) {
         // Izinkan request tanpa origin (seperti mobile apps atau tools seperti Postman)
@@ -49,12 +49,16 @@ const sequelize = new Sequelize(process.env.DATABASE_URL, {
     logging: false
 });
 
-// Import Routes
-const paymentRoutes = require('./routes/payment.routes');
-app.use('/api/payments', paymentRoutes);
-
 const authRoutes = require('./routes/auth.routes');
 app.use('/api/auth', authRoutes);
+
+const path = require('path');
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+// Daftarkan gerbang routing API utama
+const apiRoutes = require('./routes/api.routes');
+app.use('/api', apiRoutes);
+
 
 const progressRoutes = require('./routes/progress.routes');
 app.use('/api/progress', progressRoutes);

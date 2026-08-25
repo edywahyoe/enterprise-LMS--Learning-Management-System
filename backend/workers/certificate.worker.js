@@ -3,7 +3,11 @@ const IORedis = require('ioredis');
 const { generateAndUploadCertificate } = require('../services/certificate.service');
 const { Enrollment, User, Course } = require('../models');
 
-const connection = new IORedis(process.env.REDIS_URL || 'redis://127.0.0.1:6379');
+const connection = new IORedis(process.env.REDIS_URL || 'redis://127.0.0.1:6379',
+    {
+    maxRetriesPerRequest: null // <-- WAJIB DISEDIAKAN UNTUK BULLMQ
+    });
+
 
 const certificateWorker = new Worker('certificateGeneration', async (job) => {
     console.log(`[Worker] Memproses pembuatan sertifikat untuk Job ID: ${job.id}`);

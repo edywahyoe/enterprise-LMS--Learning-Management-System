@@ -24,7 +24,9 @@ module.exports = {
       is_completed: { type: Sequelize.BOOLEAN, defaultValue: false, allowNull: false },
       enrolled_at: { type: Sequelize.DATE, defaultValue: Sequelize.literal('CURRENT_TIMESTAMP') },
       completed_at: { type: Sequelize.DATE, allowNull: true },
-      certiicate_url:{type: Sequelize.VARCHAR(255), defaultValue: 0, allowNull: true}
+      certiicate_url:{type: Sequelize.STRING, defaultValue: 0, allowNull: true},
+      created_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.literal('CURRENT_TIMESTAMP') },
+      updated_at: { type: Sequelize.DATE, allowNull: false, defaultValue: Sequelize.literal('CURRENT_TIMESTAMP') }
     });
 
     // Gabungan Unique Index agar tidak bisa double enroll

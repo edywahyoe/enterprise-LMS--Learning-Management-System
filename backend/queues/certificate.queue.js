@@ -2,7 +2,11 @@ const { Queue } = require('bullmq');
 const IORedis = require('ioredis');
 
 // Hubungkan ke Redis Server
-const connection = new IORedis(process.env.REDIS_URL || 'redis://127.0.0.1:6379');
+const connection = new IORedis(process.env.REDIS_URL || 'redis://127.0.0.1:6379',
+{
+    maxRetriesPerRequest: null 
+});
+
 
 const certificateQueue = new Queue('certificateGeneration', { connection });
 
